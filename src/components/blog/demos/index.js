@@ -1,5 +1,6 @@
 import { AppLifecycle } from './AppLifecycle';
 import { AuthHttpForgets, AuthJwtPassport, AuthLogoutRace, AuthSessionCloakroom } from './AuthFlows';
+import { AuthQuietRefresh, AuthRefreshLogout, AuthRefreshRotation } from './AuthTokens';
 import { BookingRace } from './BookingRace';
 import { CiCdPipeline } from './CiCdPipeline';
 import { DriverLocation } from './DriverLocation';
@@ -13,6 +14,9 @@ export const postDemos = {
   'auth-http-forgets': AuthHttpForgets,
   'auth-jwt-passport': AuthJwtPassport,
   'auth-logout-race': AuthLogoutRace,
+  'auth-quiet-refresh': AuthQuietRefresh,
+  'auth-refresh-logout': AuthRefreshLogout,
+  'auth-refresh-rotation': AuthRefreshRotation,
   'auth-session-cloakroom': AuthSessionCloakroom,
   'booking-race': BookingRace,
   'ci-cd-pipeline': CiCdPipeline,

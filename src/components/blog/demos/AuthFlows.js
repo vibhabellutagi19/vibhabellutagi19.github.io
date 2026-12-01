@@ -15,7 +15,7 @@ import { usePlayer } from './usePlayer';
 const RECORD_ENABLED = process.env.NODE_ENV === 'development';
 const WATERMARK = 'buildwithvibs.in';
 
-function useRecordMode(name) {
+export function useRecordMode(name) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!RECORD_ENABLED) {
@@ -28,7 +28,7 @@ function useRecordMode(name) {
 
 // Rendered straight into <body>, so no transformed ancestor can trap the fixed overlay.
 // Record mode only switches on after mount, so `document` always exists here.
-function RecordFrame({ title, caption, captionKey, children }) {
+export function RecordFrame({ title, caption, captionKey, children }) {
   return createPortal(
     <div className="af-record">
       <div className="af-reel">
@@ -84,7 +84,7 @@ function StoreIcon() {
 // ---------- Step data ----------
 
 // Each step only lists what changes. The message and the panel last for one step.
-function build(deltas) {
+export function build(deltas) {
   let state = { holding: null, store: null, memory: undefined };
   return deltas.map((delta) => {
     state = { ...state, msg: null, tone: null, panel: null, ...delta };
@@ -165,7 +165,7 @@ function Node({ kind, name, sending, receiving, result, step, children }) {
   );
 }
 
-function FlowDemo({ name, title, steps, server, serverNote, memoryLabel, store, caption }) {
+export function FlowDemo({ name, title, steps, server, serverNote, memoryLabel, store, storeLabel = 'Session store', caption }) {
   const record = useRecordMode(name);
   const player = usePlayer(steps.length - 1, record ? 2600 : 2100);
   const s = steps[player.step];
@@ -186,7 +186,7 @@ function FlowDemo({ name, title, steps, server, serverNote, memoryLabel, store, 
   const stage = (
     <>
       <div className="af-stage" aria-hidden="true">
-        <Node kind="browser" name="Alice’s browser" sending={from === 'browser'} receiving={to === 'browser'} result={msgTone} step={player.step}>
+        <Node kind="browser" name={s.client ?? 'Alice’s browser'} sending={from === 'browser'} receiving={to === 'browser'} result={msgTone} step={player.step}>
           <span key={s.holding ?? 'none'} className={`af-hold${s.holding ? ' is-on' : ''}`}>
             {s.holding ?? 'holding nothing'}
           </span>
@@ -217,7 +217,7 @@ function FlowDemo({ name, title, steps, server, serverNote, memoryLabel, store, 
         {store && (
           <div className="af-store">
             <span className="af-store-label">
-              <StoreIcon /> Session store
+              <StoreIcon /> {storeLabel}
             </span>
             {s.store?.length ? (
               s.store.map((card) => (
@@ -403,13 +403,13 @@ const RECORD_SCRIPT = [
   { at: 64, type: 'attempt' },
 ];
 
-function clock(minutes) {
+export function clock(minutes) {
   const total = 17 * 60 + Math.floor(minutes);
   return `${Math.floor(total / 60) - 12}:${String(total % 60).padStart(2, '0')} pm`;
 }
 
-function percent(minutes) {
-  return `${(Math.min(minutes, END) / END) * 100}%`;
+function percent(minutes, end = END) {
+  return `${(Math.min(minutes, end) / end) * 100}%`;
 }
 
 function describe(event) {
@@ -429,9 +429,11 @@ function describe(event) {
   return `${when} Both fail. The session was deleted at logout, and the JWT expired at 6:00 pm.`;
 }
 
-function Hit({ at, inside }) {
+export { percent };
+
+export function Hit({ at, inside, end = END }) {
   return (
-    <span className={`af-hit${inside ? ' is-in' : ''}`} style={{ left: percent(at) }}>
+    <span className={`af-hit${inside ? ' is-in' : ''}`} style={{ left: percent(at, end) }}>
       {inside ? '200 in' : '401'}
     </span>
   );
